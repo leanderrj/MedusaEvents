@@ -1,0 +1,43 @@
+# Release process
+
+Checklist for publishing `taler-merchant` and `medusa-payment-taler` to npm
+(PLAN Workstream F). Publishing is a deliberate, human-triggered act — CI
+never publishes automatically.
+
+## Pre-flight (per package)
+
+- [ ] `pnpm build && pnpm test` green; `pnpm smoke:sandbox` green against
+      the public sandbox (taler-merchant)
+- [ ] README current; CHANGELOG entry for the version
+- [ ] `package.json`: version bumped (semver — see policy below), `license`
+      `AGPL-3.0-or-later`, `repository`/`homepage`/`bugs` fields set to the
+      public repo URL
+- [ ] LICENSE file present in the package (already in place)
+- [ ] REUSE/SPDX check for NGI Zero licensing review
+
+## Publish
+
+```bash
+pnpm -F taler-merchant publish --access public --provenance
+pnpm -F medusa-payment-taler publish --access public --provenance
+```
+
+`--provenance` requires publishing from CI with OIDC or an npm account with
+provenance enabled; otherwise drop the flag and sign the release tag
+instead (`git tag -s taler-merchant-vX.Y.Z`).
+
+## Semver policy
+
+- `0.x`: minor = new API surface, patch = fixes. No breaking changes within
+  a minor after `0.2`.
+- `1.0`: when the client's type layer is OpenAPI-generated (A2) and the
+  provider passed the dockerized integration suite (D).
+- The Medusa peer range (`@medusajs/framework`) widens only after the
+  integration suite passes against the new Medusa minor.
+
+## After publishing
+
+- [ ] Announce to the GNU Taler and Medusa communities (see PLAN F —
+      outreach)
+- [ ] Submit the provider to Medusa's integrations directory
+- [ ] Update `docs/changelog.md` and the proposal's Website/wiki reference
