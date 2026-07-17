@@ -147,7 +147,8 @@ export class TalerMerchantClient {
     }
 
     // Long-poll requests need a client timeout beyond the server's window.
-    const budget = 15_000 + (opts.extraTimeoutMs ?? 0)
+    // AbortSignal.timeout requires an integer delay.
+    const budget = Math.floor(15_000 + (opts.extraTimeoutMs ?? 0))
     const res = await this.fetchImpl(url, {
       method,
       headers,
@@ -156,11 +157,16 @@ export class TalerMerchantClient {
     })
 
     if (!res.ok) {
+      // Read the body once as text (a failed res.json() consumes the body,
+      // so a text() fallback afterwards would find it unreadable).
       let body: unknown
-      try {
-        body = await res.json()
-      } catch {
-        body = await res.text().catch(() => undefined)
+      const text = await res.text().catch(() => undefined)
+      if (text) {
+        try {
+          body = JSON.parse(text)
+        } catch {
+          body = text
+        }
       }
       throw new TalerMerchantError(
         `Taler merchant request failed: ${method} ${path} -> ${res.status}`,
