@@ -1,6 +1,6 @@
 import { test } from "node:test"
 import assert from "node:assert/strict"
-import { TalerMerchantClient, TalerMerchantError } from "../dist/index.js"
+import { TalerMerchantClient, TalerMerchantError } from "taler-merchant"
 
 const BASE = "https://merchant.test/instances/x"
 
@@ -130,6 +130,57 @@ test("non-JSON error body falls back to text", async () => {
     )
   assert.equal(err.status, 504)
   assert.equal(err.body, "gateway timeout")
+})
+
+test("forgetOrder PATCHes the forget endpoint with field paths", async () => {
+  const mock = mockFetch(new Response(null, { status: 200 }))
+  await client(mock).forgetOrder("ord-1", { fields: ["$.fulfillment_message"] })
+  const call = mock.calls[0]
+  assert.equal(call.init.method, "PATCH")
+  assert.equal(call.url.pathname.endsWith("/private/orders/ord-1/forget"), true)
+  assert.deepEqual(JSON.parse(call.init.body), { fields: ["$.fulfillment_message"] })
+})
+
+test("webhook CRUD uses /private/webhooks with the right methods", async () => {
+  const details = {
+    webhook_id: "hook-1",
+    event_type: "pay",
+    url: "https://example.com/hook",
+    http_method: "POST",
+  }
+  let mock = mockFetch(new Response(null, { status: 204 }))
+  await client(mock).addWebhook(details)
+  assert.equal(mock.calls[0].init.method, "POST")
+  assert.equal(mock.calls[0].url.pathname.endsWith("/private/webhooks"), true)
+  assert.deepEqual(JSON.parse(mock.calls[0].init.body), details)
+
+  mock = mockFetch(new Response(null, { status: 204 }))
+  await client(mock).updateWebhook("hook-1", { ...details, webhook_id: undefined })
+  assert.equal(mock.calls[0].init.method, "PATCH")
+  assert.equal(mock.calls[0].url.pathname.endsWith("/private/webhooks/hook-1"), true)
+
+  mock = mockFetch(new Response(null, { status: 204 }))
+  await client(mock).deleteWebhook("hook-1")
+  assert.equal(mock.calls[0].init.method, "DELETE")
+})
+
+test("useTemplate hits the public endpoint without auth", async () => {
+  const mock = mockFetch(json({ order_id: "tpl-ord-1" }))
+  const created = await client(mock).useTemplate("tpl-1", { summary: "coffee" })
+  assert.equal(created.order_id, "tpl-ord-1")
+  const call = mock.calls[0]
+  assert.equal(call.url.pathname.endsWith("/templates/tpl-1"), true)
+  assert.equal(call.url.pathname.includes("/private/"), false)
+  assert.equal(call.init.headers["Authorization"], undefined)
+})
+
+test("listTransfers passes filters through as query params", async () => {
+  const mock = mockFetch(json({ transfers: [] }))
+  await client(mock).listTransfers({ verified: "yes", limit: "5" })
+  const url = mock.calls[0].url
+  assert.equal(url.pathname.endsWith("/private/transfers"), true)
+  assert.equal(url.searchParams.get("verified"), "yes")
+  assert.equal(url.searchParams.get("limit"), "5")
 })
 
 test("checkAccess: 200 → true, 401/403 → false, other errors rethrow", async () => {

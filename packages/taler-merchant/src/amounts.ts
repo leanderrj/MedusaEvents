@@ -1,4 +1,4 @@
-import type { AmountString } from "./types"
+import type { AmountString } from "./types.js"
 
 /** Maximum fractional digits a Taler amount supports. */
 export const TALER_MAX_FRACTIONAL_DIGITS = 8

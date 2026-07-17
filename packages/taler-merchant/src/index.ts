@@ -2,12 +2,12 @@ export {
   TalerMerchantClient,
   TalerMerchantError,
   type TalerMerchantClientOptions,
-} from "./client"
-export * from "./types"
+} from "./client.js"
+export * from "./types.js"
 export {
   parseAmount,
   amountToNumber,
   formatAmount,
   TALER_MAX_FRACTIONAL_DIGITS,
   type ParsedAmount,
-} from "./amounts"
+} from "./amounts.js"

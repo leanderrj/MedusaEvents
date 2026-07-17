@@ -4,7 +4,7 @@ import {
   parseAmount,
   formatAmount,
   amountToNumber,
-} from "../dist/index.js"
+} from "taler-merchant"
 
 test("parseAmount splits currency, value, and 1e-8 fraction", () => {
   assert.deepEqual(parseAmount("KUDOS:45"), {

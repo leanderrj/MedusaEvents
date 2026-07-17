@@ -1,12 +1,31 @@
 import type {
+  AccountAddDetails,
+  AccountPatchDetails,
+  AccountsSummaryResponse,
+  BankAccountEntry,
+  ForgetRequest,
   MerchantConfig,
   MerchantOrderStatus,
   OrderCreateRequest,
   OrderCreateResponse,
   OrderHistory,
+  OtpDeviceAddDetails,
+  OtpDevicePatchDetails,
+  OtpDeviceSummaryResponse,
   RefundRequest,
   RefundResponse,
-} from "./types"
+  TemplateAddDetails,
+  TemplateDetails,
+  TemplatePatchDetails,
+  TemplateSummaryResponse,
+  TransferInformation,
+  TransferList,
+  UsingTemplateDetails,
+  WebhookAddDetails,
+  WebhookDetails,
+  WebhookPatchDetails,
+  WebhookSummaryResponse,
+} from "./types.js"
 
 export interface TalerMerchantClientOptions {
   /**
@@ -123,6 +142,164 @@ export class TalerMerchantClient {
     })
   }
 
+  /**
+   * Forget (irreversibly erase) forgettable fields of an order's contract
+   * terms, e.g. for GDPR data-minimization after the legal retention window.
+   */
+  async forgetOrder(orderId: string, req: ForgetRequest): Promise<void> {
+    await this.request("PATCH", `/private/orders/${encodeURIComponent(orderId)}/forget`, {
+      body: req,
+    })
+  }
+
+  // --- Webhooks ------------------------------------------------------------
+
+  async listWebhooks(): Promise<WebhookSummaryResponse> {
+    return this.request<WebhookSummaryResponse>("GET", "/private/webhooks")
+  }
+
+  async getWebhook(webhookId: string): Promise<WebhookDetails> {
+    return this.request<WebhookDetails>(
+      "GET",
+      `/private/webhooks/${encodeURIComponent(webhookId)}`
+    )
+  }
+
+  async addWebhook(details: WebhookAddDetails): Promise<void> {
+    await this.request("POST", "/private/webhooks", { body: details })
+  }
+
+  async updateWebhook(webhookId: string, patch: WebhookPatchDetails): Promise<void> {
+    await this.request(
+      "PATCH",
+      `/private/webhooks/${encodeURIComponent(webhookId)}`,
+      { body: patch }
+    )
+  }
+
+  async deleteWebhook(webhookId: string): Promise<void> {
+    await this.request("DELETE", `/private/webhooks/${encodeURIComponent(webhookId)}`)
+  }
+
+  // --- Templates (e.g. for QR-code point-of-sale flows) --------------------
+
+  async listTemplates(): Promise<TemplateSummaryResponse> {
+    return this.request<TemplateSummaryResponse>("GET", "/private/templates")
+  }
+
+  async getTemplate(templateId: string): Promise<TemplateDetails> {
+    return this.request<TemplateDetails>(
+      "GET",
+      `/private/templates/${encodeURIComponent(templateId)}`
+    )
+  }
+
+  async addTemplate(details: TemplateAddDetails): Promise<void> {
+    await this.request("POST", "/private/templates", { body: details })
+  }
+
+  async updateTemplate(templateId: string, patch: TemplatePatchDetails): Promise<void> {
+    await this.request(
+      "PATCH",
+      `/private/templates/${encodeURIComponent(templateId)}`,
+      { body: patch }
+    )
+  }
+
+  async deleteTemplate(templateId: string): Promise<void> {
+    await this.request("DELETE", `/private/templates/${encodeURIComponent(templateId)}`)
+  }
+
+  /**
+   * Create an order from a template (public endpoint used by wallets
+   * scanning a static QR code; no auth required).
+   */
+  async useTemplate(
+    templateId: string,
+    details: UsingTemplateDetails = {}
+  ): Promise<OrderCreateResponse> {
+    return this.request<OrderCreateResponse>(
+      "POST",
+      `/templates/${encodeURIComponent(templateId)}`,
+      { body: details, auth: false }
+    )
+  }
+
+  // --- OTP devices ---------------------------------------------------------
+
+  async listOtpDevices(): Promise<OtpDeviceSummaryResponse> {
+    return this.request<OtpDeviceSummaryResponse>("GET", "/private/otp-devices")
+  }
+
+  async addOtpDevice(details: OtpDeviceAddDetails): Promise<void> {
+    await this.request("POST", "/private/otp-devices", { body: details })
+  }
+
+  async updateOtpDevice(deviceId: string, patch: OtpDevicePatchDetails): Promise<void> {
+    await this.request(
+      "PATCH",
+      `/private/otp-devices/${encodeURIComponent(deviceId)}`,
+      { body: patch }
+    )
+  }
+
+  async deleteOtpDevice(deviceId: string): Promise<void> {
+    await this.request(
+      "DELETE",
+      `/private/otp-devices/${encodeURIComponent(deviceId)}`
+    )
+  }
+
+  // --- Wire transfers (reconciliation) -------------------------------------
+
+  /** List wire transfers the backend knows about (credits to the merchant). */
+  async listTransfers(
+    query: Partial<
+      Record<"payto_uri" | "before" | "after" | "limit" | "offset" | "verified", string>
+    > = {}
+  ): Promise<TransferList> {
+    return this.request<TransferList>("GET", "/private/transfers", {
+      query: query as Record<string, string>,
+    })
+  }
+
+  /**
+   * Inform the backend about an incoming wire transfer so it can verify the
+   * credit against exchange records.
+   */
+  async informTransfer(details: TransferInformation): Promise<void> {
+    await this.request("POST", "/private/transfers", { body: details })
+  }
+
+  // --- Bank accounts -------------------------------------------------------
+
+  async listAccounts(): Promise<AccountsSummaryResponse> {
+    return this.request<AccountsSummaryResponse>("GET", "/private/accounts")
+  }
+
+  async getAccount(hWire: string): Promise<BankAccountEntry> {
+    return this.request<BankAccountEntry>(
+      "GET",
+      `/private/accounts/${encodeURIComponent(hWire)}`
+    )
+  }
+
+  async addAccount(details: AccountAddDetails): Promise<void> {
+    await this.request("POST", "/private/accounts", { body: details })
+  }
+
+  async updateAccount(hWire: string, patch: AccountPatchDetails): Promise<void> {
+    await this.request(
+      "PATCH",
+      `/private/accounts/${encodeURIComponent(hWire)}`,
+      { body: patch }
+    )
+  }
+
+  async deleteAccount(hWire: string): Promise<void> {
+    await this.request("DELETE", `/private/accounts/${encodeURIComponent(hWire)}`)
+  }
+
   private async request<T = unknown>(
     method: string,
     path: string,
@@ -175,9 +352,8 @@ export class TalerMerchantClient {
       )
     }
 
-    if (res.status === 204) {
-      return undefined as T
-    }
-    return (await res.json()) as T
+    // 204s and other empty success bodies both decode to undefined.
+    const text = await res.text()
+    return (text ? JSON.parse(text) : undefined) as T
   }
 }
