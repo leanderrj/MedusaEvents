@@ -44,6 +44,8 @@ export interface TalerProviderOptions {
   talerCurrency?: string
   /** Optional fulfillment message shown in the wallet after payment. */
   fulfillmentMessage?: string
+  /** Injectable fetch for testing; defaults to global fetch. */
+  fetch?: typeof globalThis.fetch
 }
 
 /** Medusa passes amounts as number | string | BigNumber-like objects. */
@@ -80,6 +82,7 @@ export class TalerPaymentProviderService extends AbstractPaymentProvider<TalerPr
     this.client = new TalerMerchantClient({
       baseUrl: options.merchantUrl,
       accessToken: options.accessToken,
+      fetch: options.fetch,
     })
   }
 
@@ -219,11 +222,69 @@ export class TalerPaymentProviderService extends AbstractPaymentProvider<TalerPr
     return { data: { ...data, ...this.statusPatch(status) } }
   }
 
-  /** POC uses polling; merchant webhooks are a later milestone. */
+  /**
+   * Handle a merchant-backend webhook (registered via ensureTalerWebhooks).
+   * The payload is treated as an untrusted wake-up signal carrying only a
+   * Taler order id: the authoritative status is always re-fetched from the
+   * merchant backend before Medusa acts on it.
+   */
   async getWebhookActionAndData(
-    _payload: ProviderWebhookPayload["payload"]
+    payload: ProviderWebhookPayload["payload"]
   ): Promise<WebhookActionResult> {
+    const orderId = this.webhookOrderId(payload)
+    if (!orderId) {
+      return { action: "not_supported" }
+    }
+
+    let status: MerchantOrderStatus
+    try {
+      status = await this.client.getOrderStatus(orderId)
+    } catch {
+      // Unknown order or backend hiccup — ignore rather than corrupt state.
+      return { action: "not_supported" }
+    }
+
+    if (status.order_status === "paid") {
+      const paid = status as CheckPaymentPaidResponse
+      const amount = paid.contract_terms?.["amount"]
+      return {
+        action: "captured",
+        data: {
+          session_id: orderId,
+          amount:
+            typeof amount === "string" ? amountToNumber(amount) : 0,
+        },
+      }
+    }
+    // Unpaid/claimed events carry no actionable Medusa transition; the
+    // authorize-time re-check remains the source of truth.
     return { action: "not_supported" }
+  }
+
+  protected webhookOrderId(
+    payload: ProviderWebhookPayload["payload"]
+  ): string | undefined {
+    const fromData = (payload.data as { order_id?: unknown } | undefined)
+      ?.order_id
+    if (typeof fromData === "string" && fromData) {
+      return fromData
+    }
+    try {
+      const raw = payload.rawData
+      const text =
+        typeof raw === "string"
+          ? raw
+          : raw instanceof Uint8Array
+            ? new TextDecoder().decode(raw)
+            : undefined
+      if (!text) return undefined
+      const parsed = JSON.parse(text) as { order_id?: unknown }
+      return typeof parsed.order_id === "string" && parsed.order_id
+        ? parsed.order_id
+        : undefined
+    } catch {
+      return undefined
+    }
   }
 
   protected mapStatus(status: MerchantOrderStatus): PaymentSessionStatus {
@@ -252,6 +313,12 @@ export class TalerPaymentProviderService extends AbstractPaymentProvider<TalerPr
       patch.refunded = paid.refunded
       patch.refund_amount = paid.refund_amount
       patch.wired = paid.wired
+      // Refund read-back (PLAN C1): let the storefront/status proxy surface
+      // whether a refund is waiting for wallet pickup and its details.
+      patch.refund_pending = paid.refund_pending
+      if (paid.refund_details) {
+        patch.refund_details = paid.refund_details
+      }
     }
     return patch
   }
