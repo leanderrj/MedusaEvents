@@ -18,3 +18,4 @@ jobs:
       - run: pnpm -F taler-merchant build
       - run: pnpm -F taler-merchant test
       - run: pnpm -F medusa-payment-taler build
+      - run: pnpm -F medusa-payment-taler test

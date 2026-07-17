@@ -29,6 +29,7 @@ import {
   type CheckPaymentPaidResponse,
   type MerchantOrderStatus,
 } from "taler-merchant"
+import { isStatusRegression } from "./status-rank"
 
 export interface TalerProviderOptions {
   /** Merchant backend instance base URL, e.g. https://backend.demo.taler.net/instances/sandbox */
@@ -63,6 +64,8 @@ type TalerSessionData = {
   order_status_url?: string
   claim_token?: string
   taler_currency: string
+  /** Last observed Taler order status; only ever advances (see status-rank). */
+  order_status?: string
 }
 
 export class TalerPaymentProviderService extends AbstractPaymentProvider<TalerProviderOptions> {
@@ -116,17 +119,23 @@ export class TalerPaymentProviderService extends AbstractPaymentProvider<TalerPr
   }
 
   async getPaymentStatus(input: GetPaymentStatusInput): Promise<GetPaymentStatusOutput> {
-    const data = input.data as TalerSessionData
-    const status = await this.client.getOrderStatus(data.taler_order_id)
-    return {
-      status: this.mapStatus(status),
-      data: { ...data, ...this.statusPatch(status) },
-    }
+    return this.refreshStatus(input.data as TalerSessionData)
   }
 
   async authorizePayment(input: AuthorizePaymentInput): Promise<AuthorizePaymentOutput> {
-    const data = input.data as TalerSessionData
+    return this.refreshStatus(input.data as TalerSessionData)
+  }
+
+  /**
+   * Re-reads order status and merges it into the session data, discarding
+   * regressions: a duplicate/delayed/out-of-order read (e.g. "unpaid"
+   * arriving after "paid" was observed) must not move the session backwards.
+   */
+  protected async refreshStatus(data: TalerSessionData) {
     const status = await this.client.getOrderStatus(data.taler_order_id)
+    if (isStatusRegression(data.order_status, status.order_status)) {
+      return { status: this.mapStatusString(data.order_status), data }
+    }
     return {
       status: this.mapStatus(status),
       data: { ...data, ...this.statusPatch(status) },
@@ -188,8 +197,8 @@ export class TalerPaymentProviderService extends AbstractPaymentProvider<TalerPr
 
   async retrievePayment(input: RetrievePaymentInput): Promise<RetrievePaymentOutput> {
     const data = input.data as TalerSessionData
-    const status = await this.client.getOrderStatus(data.taler_order_id)
-    return { data: { ...data, ...this.statusPatch(status) } }
+    const { data: patched } = await this.refreshStatus(data)
+    return { data: patched }
   }
 
   async updatePayment(input: UpdatePaymentInput): Promise<UpdatePaymentOutput> {
@@ -198,6 +207,10 @@ export class TalerPaymentProviderService extends AbstractPaymentProvider<TalerPr
       return this.initiatePayment(input)
     }
     const status = await this.client.getOrderStatus(data.taler_order_id)
+    if (isStatusRegression(data.order_status, status.order_status)) {
+      // Stale read (e.g. "unpaid" after "paid"): never cancel/recreate on it.
+      return { data }
+    }
     if (status.order_status === "unpaid") {
       // Amount may have changed; replace the unpaid order.
       await this.cancelPayment({ data })
@@ -214,7 +227,11 @@ export class TalerPaymentProviderService extends AbstractPaymentProvider<TalerPr
   }
 
   protected mapStatus(status: MerchantOrderStatus): PaymentSessionStatus {
-    switch (status.order_status) {
+    return this.mapStatusString(status.order_status)
+  }
+
+  protected mapStatusString(orderStatus: string | undefined): PaymentSessionStatus {
+    switch (orderStatus) {
       case "paid":
         return PaymentSessionStatus.CAPTURED
       case "claimed":

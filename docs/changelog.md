@@ -25,6 +25,14 @@ Completed work, newest first. Planned work lives in `docs/roadmap.md` and
 - Added `CONTRIBUTING.md` and per-package READMEs for `taler-merchant` and
   `medusa-payment-taler`.
 
+### `medusa-payment-taler` package
+
+- Monotonic status rank (`src/status-rank.ts`): duplicate, delayed, or
+  out-of-order Taler status reads can no longer move a payment session
+  backwards, and `updatePayment` no longer cancel-recreates an order on a
+  stale "unpaid" read arriving after "paid" (proposal M3 requirement, PLAN
+  Workstream C2). Covered by unit tests; `pnpm -F medusa-payment-taler test`.
+
 ### `taler-merchant` package
 
 - Added a unit test suite (`node --test`, mocked fetch — no new
