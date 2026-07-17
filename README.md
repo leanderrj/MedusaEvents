@@ -6,7 +6,7 @@ payment provider, and a multi-vendor event demo — all running against the
 public GNU Taler sandbox (`backend.demo.taler.net`, KUDOS currency).
 
 See `PLAN.md` for the full plan and architecture; proposal source:
-`~/Downloads/NLnetFoundation/proposals/ngi-taler-medusa-event-commerce.md`.
+`~/Code/NLnetFoundation/proposals/ngi-taler-medusa-event-commerce.md`.
 
 ## Verified end-to-end (2026-07-17)
 
