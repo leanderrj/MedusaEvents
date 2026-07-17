@@ -1,0 +1,26 @@
+{
+  "name": "taler-merchant",
+  "version": "0.1.0",
+  "description": "TypeScript client for the GNU Taler merchant backend API: config discovery, orders, long-polled status, refunds.",
+  "license": "AGPL-3.0-or-later",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "keywords": [
+    "gnu-taler",
+    "taler",
+    "payments",
+    "merchant"
+  ],
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

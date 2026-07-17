@@ -1,0 +1,241 @@
+import { AbstractPaymentProvider, PaymentSessionStatus } from "@medusajs/framework/utils"
+import {
+  AuthorizePaymentInput,
+  AuthorizePaymentOutput,
+  CancelPaymentInput,
+  CancelPaymentOutput,
+  CapturePaymentInput,
+  CapturePaymentOutput,
+  DeletePaymentInput,
+  DeletePaymentOutput,
+  GetPaymentStatusInput,
+  GetPaymentStatusOutput,
+  InitiatePaymentInput,
+  InitiatePaymentOutput,
+  ProviderWebhookPayload,
+  RefundPaymentInput,
+  RefundPaymentOutput,
+  RetrievePaymentInput,
+  RetrievePaymentOutput,
+  UpdatePaymentInput,
+  UpdatePaymentOutput,
+  WebhookActionResult,
+} from "@medusajs/framework/types"
+import {
+  TalerMerchantClient,
+  TalerMerchantError,
+  amountToNumber,
+  formatAmount,
+  type CheckPaymentPaidResponse,
+  type MerchantOrderStatus,
+} from "taler-merchant"
+
+export interface TalerProviderOptions {
+  /** Merchant backend instance base URL, e.g. https://backend.demo.taler.net/instances/sandbox */
+  merchantUrl: string
+  /** Instance access token (with or without the secret-token: prefix). */
+  accessToken?: string
+  /**
+   * Currency to create Taler orders in, overriding the Medusa currency code.
+   * Sandbox shim: the public demo backend only speaks KUDOS, so a demo store
+   * priced in EUR maps 1:1 onto KUDOS. Leave unset in real deployments.
+   */
+  talerCurrency?: string
+  /** Optional fulfillment message shown in the wallet after payment. */
+  fulfillmentMessage?: string
+}
+
+/** Medusa passes amounts as number | string | BigNumber-like objects. */
+function toNumber(amount: unknown): number {
+  if (typeof amount === "object" && amount !== null) {
+    const v =
+      (amount as { numeric_?: unknown }).numeric_ ??
+      (amount as { value?: unknown }).value ??
+      (amount as { numeric?: unknown }).numeric
+    return Number(v)
+  }
+  return Number(amount)
+}
+
+type TalerSessionData = {
+  taler_order_id: string
+  taler_pay_uri?: string
+  order_status_url?: string
+  claim_token?: string
+  taler_currency: string
+}
+
+export class TalerPaymentProviderService extends AbstractPaymentProvider<TalerProviderOptions> {
+  static identifier = "taler"
+
+  protected client: TalerMerchantClient
+  protected options: TalerProviderOptions
+
+  constructor(cradle: Record<string, unknown>, options: TalerProviderOptions) {
+    super(cradle, options)
+    this.options = options
+    this.client = new TalerMerchantClient({
+      baseUrl: options.merchantUrl,
+      accessToken: options.accessToken,
+    })
+  }
+
+  static validateOptions(options: Record<string, unknown>) {
+    if (!options.merchantUrl) {
+      throw new Error("medusa-payment-taler requires the merchantUrl option")
+    }
+  }
+
+  async initiatePayment(input: InitiatePaymentInput): Promise<InitiatePaymentOutput> {
+    const currency = (this.options.talerCurrency ?? input.currency_code).toUpperCase()
+    const summary =
+      (input.data?.summary as string | undefined) ?? "Medusa order payment"
+
+    const created = await this.client.createOrder({
+      order: {
+        amount: formatAmount(currency, toNumber(input.amount)),
+        summary,
+        fulfillment_message:
+          this.options.fulfillmentMessage ?? "Thank you for your purchase!",
+      },
+    })
+
+    // Immediately fetch status to expose the taler:// pay URI to the storefront.
+    const status = await this.client.getOrderStatus(created.order_id)
+    const data: TalerSessionData = {
+      taler_order_id: created.order_id,
+      claim_token: created.token,
+      taler_currency: currency,
+      taler_pay_uri:
+        status.order_status === "unpaid" ? status.taler_pay_uri : undefined,
+      order_status_url:
+        "order_status_url" in status ? status.order_status_url : undefined,
+    }
+
+    return { id: created.order_id, data }
+  }
+
+  async getPaymentStatus(input: GetPaymentStatusInput): Promise<GetPaymentStatusOutput> {
+    const data = input.data as TalerSessionData
+    const status = await this.client.getOrderStatus(data.taler_order_id)
+    return {
+      status: this.mapStatus(status),
+      data: { ...data, ...this.statusPatch(status) },
+    }
+  }
+
+  async authorizePayment(input: AuthorizePaymentInput): Promise<AuthorizePaymentOutput> {
+    const data = input.data as TalerSessionData
+    const status = await this.client.getOrderStatus(data.taler_order_id)
+    return {
+      status: this.mapStatus(status),
+      data: { ...data, ...this.statusPatch(status) },
+    }
+  }
+
+  /** Taler payment implies capture; nothing to do. */
+  async capturePayment(input: CapturePaymentInput): Promise<CapturePaymentOutput> {
+    return { data: input.data }
+  }
+
+  async refundPayment(input: RefundPaymentInput): Promise<RefundPaymentOutput> {
+    const data = input.data as TalerSessionData
+    const status = await this.client.getOrderStatus(data.taler_order_id)
+    if (status.order_status !== "paid") {
+      throw new Error(
+        `Cannot refund Taler order ${data.taler_order_id}: status is ${status.order_status}`
+      )
+    }
+
+    // The merchant API takes the *cumulative* refund amount.
+    const alreadyRefunded = status.refund_amount
+      ? amountToNumber(status.refund_amount)
+      : 0
+    const cumulative = alreadyRefunded + toNumber(input.amount)
+
+    const res = await this.client.refundOrder(data.taler_order_id, {
+      refund: formatAmount(data.taler_currency, cumulative),
+      reason:
+        (input.data?.refund_reason as string | undefined) ??
+        "Refund issued from Medusa",
+    })
+
+    return {
+      data: {
+        ...data,
+        taler_refund_uri: res.taler_refund_uri,
+        refunded_total: cumulative,
+      },
+    }
+  }
+
+  async cancelPayment(input: CancelPaymentInput): Promise<CancelPaymentOutput> {
+    const data = input.data as TalerSessionData
+    try {
+      await this.client.deleteOrder(data.taler_order_id)
+    } catch (e) {
+      // Paid or claimed orders cannot be deleted; leave them for reconciliation.
+      if (!(e instanceof TalerMerchantError && [404, 409].includes(e.status))) {
+        throw e
+      }
+    }
+    return { data: input.data }
+  }
+
+  async deletePayment(input: DeletePaymentInput): Promise<DeletePaymentOutput> {
+    return this.cancelPayment(input)
+  }
+
+  async retrievePayment(input: RetrievePaymentInput): Promise<RetrievePaymentOutput> {
+    const data = input.data as TalerSessionData
+    const status = await this.client.getOrderStatus(data.taler_order_id)
+    return { data: { ...data, ...this.statusPatch(status) } }
+  }
+
+  async updatePayment(input: UpdatePaymentInput): Promise<UpdatePaymentOutput> {
+    const data = input.data as TalerSessionData | undefined
+    if (!data?.taler_order_id) {
+      return this.initiatePayment(input)
+    }
+    const status = await this.client.getOrderStatus(data.taler_order_id)
+    if (status.order_status === "unpaid") {
+      // Amount may have changed; replace the unpaid order.
+      await this.cancelPayment({ data })
+      return this.initiatePayment(input)
+    }
+    return { data: { ...data, ...this.statusPatch(status) } }
+  }
+
+  /** POC uses polling; merchant webhooks are a later milestone. */
+  async getWebhookActionAndData(
+    _payload: ProviderWebhookPayload["payload"]
+  ): Promise<WebhookActionResult> {
+    return { action: "not_supported" }
+  }
+
+  protected mapStatus(status: MerchantOrderStatus): PaymentSessionStatus {
+    switch (status.order_status) {
+      case "paid":
+        return PaymentSessionStatus.CAPTURED
+      case "claimed":
+      case "unpaid":
+        return PaymentSessionStatus.PENDING
+      default:
+        return PaymentSessionStatus.PENDING
+    }
+  }
+
+  protected statusPatch(status: MerchantOrderStatus): Record<string, unknown> {
+    const patch: Record<string, unknown> = { order_status: status.order_status }
+    if (status.order_status === "unpaid") {
+      patch.taler_pay_uri = status.taler_pay_uri
+    }
+    if (status.order_status === "paid") {
+      const paid = status as CheckPaymentPaidResponse
+      patch.refunded = paid.refunded
+      patch.refund_amount = paid.refund_amount
+      patch.wired = paid.wired
+    }
+    return patch
+  }
+}
