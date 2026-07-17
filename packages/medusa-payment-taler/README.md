@@ -45,15 +45,21 @@ Then enable the "taler" provider on a region in Medusa Admin.
 | `refundPayment` | cumulative-total refund (increments summed onto the order's current `refund_amount`) |
 | `cancelPayment` / `deletePayment` | delete unpaid order; paid/claimed orders kept for reconciliation |
 | `updatePayment` | unpaid + amount change → cancel & recreate |
-| webhooks | not yet — POC polls; see ADR 0003 |
+| webhooks | supported: payloads are untrusted wake-up signals, re-verified against the backend before acting; register with `ensureTalerWebhooks` (polling still works without) |
+
+Reliability: session status only advances (unpaid → claimed → paid) — a
+monotonic status rank discards duplicate, delayed, or out-of-order reads,
+so replayed events can never regress a paid session or trigger a
+cancel/recreate of a paid order.
 
 ## Status
 
 POC-grade, verified end-to-end against the public Taler sandbox (order →
-wallet payment → capture → partial refund). Planned under the grant: webhook
-handler, Medusa Admin configuration surface, multi-instance support,
-packaged storefront checkout components, WCAG 2.1 AA audit. See `PLAN.md`
-Workstream B in the repo root.
+wallet payment → capture → partial refund), with a service-level test
+matrix covering lifecycle, replay, and out-of-order events. Still open
+under the grant: Medusa Admin configuration surface, multi-instance
+support, packaged storefront checkout components, WCAG 2.1 AA audit. See
+`PLAN.md` Workstream B in the repo root.
 
 ## License
 

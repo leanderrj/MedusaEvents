@@ -2,8 +2,10 @@
 
 TypeScript client for the [GNU Taler](https://taler.net) merchant backend
 private API: configuration/currency discovery, order creation, order status
-with long-polling, refunds, deletion, and RFC 8959 `secret-token:` auth.
-Zero runtime dependencies; Node ≥ 20 (uses global `fetch`).
+with long-polling, refunds, deletion, order forgetting, webhooks, templates,
+OTP devices, wire transfers, bank accounts, and RFC 8959 `secret-token:`
+auth. Zero runtime dependencies; Node ≥ 20 (uses global `fetch`); dual
+ESM+CJS build.
 
 Built for the NLnet NGI TALER project "GNU Taler for MedusaJS commerce" and
 usable from any Node/TypeScript backend (Medusa, Fastify, plain Node).
@@ -49,15 +51,20 @@ Amount helpers: `parseAmount`, `formatAmount`, `amountToNumber`
 
 ```bash
 pnpm build && pnpm test   # node --test with a mocked fetch, no network
+pnpm smoke:sandbox        # live smoke test against a real merchant backend
 ```
+
+The smoke test defaults to the public sandbox and exercises every endpoint
+group (orders, webhooks, templates, OTP devices, transfers, accounts),
+creating uniquely-named resources and cleaning up after itself. Point it at
+your own backend with `TALER_MERCHANT_URL` / `TALER_MERCHANT_TOKEN`.
 
 ## Status
 
-POC-grade: the API surface above is exercised against the live Taler sandbox.
-Planned under the grant: types generated from the Taler merchant OpenAPI
-spec, completeness pass (instance management, webhook config, wire/transfer,
-templates/OTP), TSDoc, dual ESM+CJS build. See `PLAN.md` Workstream A in the
-repo root.
+POC-grade but broad: the full surface above is exercised against the live
+Taler sandbox. The type layer is hand-written — no merchant-API OpenAPI
+spec is published upstream yet; generation slots in underneath the same
+wrapper once it lands. See `PLAN.md` Workstream A in the repo root.
 
 ## License
 
