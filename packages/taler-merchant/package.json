@@ -3,15 +3,34 @@
   "version": "0.1.0",
   "description": "TypeScript client for the GNU Taler merchant backend API: config discovery, orders, long-polled status, refunds.",
   "license": "AGPL-3.0-or-later",
+  "author": "Leander Jansen",
+  "homepage": "https://github.com/leanderrj/MedusaEvents/tree/main/packages/taler-merchant#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leanderrj/MedusaEvents.git",
+    "directory": "packages/taler-merchant"
+  },
+  "bugs": {
+    "url": "https://github.com/leanderrj/MedusaEvents/issues"
+  },
   "main": "dist/cjs/index.js",
   "types": "dist/cjs/index.d.ts",
+  "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md",
+    "!dist/**/*.tsbuildinfo"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json && tsc -p tsconfig.esm.json && node scripts/write-dist-stubs.mjs",
+    "clean": "rm -rf dist",
     "test": "node --test test/*.test.mjs",
-    "smoke:sandbox": "node scripts/smoke-sandbox.mjs"
+    "smoke:sandbox": "node scripts/smoke-sandbox.mjs",
+    "prepublishOnly": "npm run clean && npm run build && npm test"
   },
   "keywords": [
     "gnu-taler",

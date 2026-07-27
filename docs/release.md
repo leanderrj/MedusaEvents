@@ -17,14 +17,33 @@ never publishes automatically.
 
 ## Publish
 
+Order matters: `medusa-payment-taler` depends on `taler-merchant`, so the
+client goes first and must be resolvable on the registry before the provider
+is published.
+
 ```bash
 pnpm -F taler-merchant publish --access public --provenance
 pnpm -F medusa-payment-taler publish --access public --provenance
 ```
 
+**Use `pnpm publish`, not `npm publish`.** `medusa-payment-taler` declares
+`"taler-merchant": "workspace:*"`. pnpm rewrites that to the concrete version
+as it packs; npm does not understand the `workspace:` protocol and would push
+a manifest that no consumer can install. After publishing, verify the
+published manifest resolved correctly:
+
+```bash
+npm view medusa-payment-taler dependencies
+```
+
 `--provenance` requires publishing from CI with OIDC or an npm account with
 provenance enabled; otherwise drop the flag and sign the release tag
-instead (`git tag -s taler-merchant-vX.Y.Z`).
+instead (`git tag -s taler-merchant-vX.Y.Z`). Both packages set
+`publishConfig.provenance`, so the flag is redundant when the environment
+supports it and harmless when overridden.
+
+`prepublishOnly` in each package runs a clean build and the test suite, so a
+publish aborts on a stale `dist/` or a failing test.
 
 ## Semver policy
 

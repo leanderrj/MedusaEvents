@@ -15,6 +15,8 @@ node_modules
 
 # Testing
 coverage
+*.lcov
+.nyc_output
 
 # Next.js
 **/.next/
@@ -39,12 +41,23 @@ yarn-error.log*
 # TypeScript incremental build info
 *.tsbuildinfo
 
-# Local env files
+# Local env files. Deny everything, then allow the checked-in templates,
+# so a new .env.<something> can never be added by accident.
 **/.env
-**/.env.local
-**/.env.development.local
-**/.env.test.local
-**/.env.production.local
+**/.env.*
+!**/.env.template
+!**/.env.example
+
+# Credentials and keys
+*.pem
+*.key
+*.p12
+*.pfx
+secrets.json
+**/.npmrc.local
+
+# Package tarballs from `npm pack` / `pnpm pack`
+*.tgz
 
 # Turbo
 .turbo

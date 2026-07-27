@@ -3,14 +3,33 @@
   "version": "0.1.0",
   "description": "GNU Taler payment provider for MedusaJS v2, built on the taler-merchant client.",
   "license": "AGPL-3.0-or-later",
+  "author": "Leander Jansen",
+  "homepage": "https://github.com/leanderrj/MedusaEvents/tree/main/packages/medusa-payment-taler#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/leanderrj/MedusaEvents.git",
+    "directory": "packages/medusa-payment-taler"
+  },
+  "bugs": {
+    "url": "https://github.com/leanderrj/MedusaEvents/issues"
+  },
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "sideEffects": false,
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md",
+    "!dist/**/*.tsbuildinfo"
   ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "node --test test/*.test.mjs"
+    "clean": "rm -rf dist",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "npm run clean && npm run build && npm test"
   },
   "keywords": [
     "medusa",

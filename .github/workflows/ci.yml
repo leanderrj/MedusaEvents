@@ -2,20 +2,71 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
+
+# Least privilege: nothing here needs write access to the repository.
+permissions:
+  contents: read
+
+# A new push to the same ref cancels the in-flight run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   packages:
+    name: packages (node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # 20 is the documented floor, 22 is active LTS.
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Build taler-merchant
+        run: pnpm -F taler-merchant build
+
+      - name: Test taler-merchant
+        run: pnpm -F taler-merchant test
+
+      - name: Build medusa-payment-taler
+        run: pnpm -F medusa-payment-taler build
+
+      - name: Test medusa-payment-taler
+        run: pnpm -F medusa-payment-taler test
+
+      - name: Verify published package contents
+        run: |
+          pnpm -F taler-merchant exec npm pack --dry-run
+          pnpm -F medusa-payment-taler exec npm pack --dry-run
+
+  audit:
+    name: dependency audit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm -F taler-merchant build
-      - run: pnpm -F taler-merchant test
-      - run: pnpm -F medusa-payment-taler build
-      - run: pnpm -F medusa-payment-taler test
+      # Advisory: the demo apps pull a large dependency tree, so this reports
+      # rather than gates. The two packages have no runtime dependencies.
+      - run: pnpm audit --audit-level high || true

@@ -33,10 +33,9 @@ pnpm install
 pnpm -F taler-merchant build
 pnpm -F medusa-payment-taler build
 
-# backend (migrations + admin user already done on this machine)
+# backend (see "Fresh database setup" below for migrations + admin user)
 cd apps/backend
 PORT=7481 npx medusa develop          # admin at http://localhost:7481/app
-# admin login: create one with `npx medusa user` (see below)
 
 # storefront
 cd ../storefront
