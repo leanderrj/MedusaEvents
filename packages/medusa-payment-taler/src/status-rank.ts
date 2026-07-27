@@ -1,5 +1,5 @@
 /**
- * Monotonic ordering of Taler order statuses, per PLAN.md Workstream C2:
+ * Monotonic ordering of Taler order statuses:
  * duplicate, delayed, or out-of-order status reads must never move a payment
  * session backwards. A session may only advance unpaid → claimed → paid, and
  * refund amounts may only grow.

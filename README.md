@@ -5,8 +5,8 @@ Working proof-of-concept for the NLnet NGI TALER proposal: a reusable
 payment provider, and a multi-vendor event demo — all running against the
 public GNU Taler sandbox (`backend.demo.taler.net`, KUDOS currency).
 
-See `PLAN.md` for the full plan and architecture; proposal source:
-`~/Code/NLnetFoundation/proposals/ngi-taler-medusa-event-commerce.md`.
+See `docs/roadmap.md` for planned work, `docs/changelog.md` for completed
+work, and `docs/adr/` for the architecture decisions behind both packages.
 
 ## Verified end-to-end (2026-07-17)
 

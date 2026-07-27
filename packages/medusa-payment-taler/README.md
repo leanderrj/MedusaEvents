@@ -59,7 +59,7 @@ wallet payment → capture → partial refund), with a service-level test
 matrix covering lifecycle, replay, and out-of-order events. Still open
 under the grant: Medusa Admin configuration surface, multi-instance
 support, packaged storefront checkout components, WCAG 2.1 AA audit. See
-`PLAN.md` Workstream B in the repo root.
+`docs/roadmap.md` in the repo root.
 
 ## License
 

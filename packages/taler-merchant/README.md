@@ -64,7 +64,7 @@ your own backend with `TALER_MERCHANT_URL` / `TALER_MERCHANT_TOKEN`.
 POC-grade but broad: the full surface above is exercised against the live
 Taler sandbox. The type layer is hand-written — no merchant-API OpenAPI
 spec is published upstream yet; generation slots in underneath the same
-wrapper once it lands. See `PLAN.md` Workstream A in the repo root.
+wrapper once it lands. See `docs/roadmap.md` in the repo root.
 
 ## License
 

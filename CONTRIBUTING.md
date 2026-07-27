@@ -24,14 +24,14 @@ pnpm -F taler-merchant test   # unit tests, node --test, no network
 ```
 
 Integration tests against a dockerized Taler backend are planned work
-(`PLAN.md` Workstream D).
+(see `docs/roadmap.md`, milestone M4).
 
 ## Structure & decisions
 
 - `packages/` are the publishable deliverables; `apps/` are demo apps.
 - `docs/adr/` records architecture decisions — add an ADR when you change
-  one; `docs/changelog.md` records completed work; `docs/roadmap.md` and
-  `PLAN.md` track planned work.
+  one; `docs/changelog.md` records completed work; `docs/roadmap.md` tracks
+  planned work.
 
 ## Licensing
 

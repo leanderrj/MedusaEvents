@@ -1,13 +1,12 @@
 # Roadmap
 
-Tracks the NLnet NGI TALER proposal **"GNU Taler for MedusaJS commerce"**
-(`~/Code/NLnetFoundation/proposals/ngi-taler-medusa-event-commerce.md`,
-EUR 42,700 / 61 days). `PLAN.md` is the detailed workstream plan; this file is
-the at-a-glance status. Completed work moves to `docs/changelog.md`.
+Tracks the NLnet NGI TALER proposal **"GNU Taler for MedusaJS commerce"**.
+This file is the at-a-glance status; completed work moves to
+`docs/changelog.md`.
 
 ## Milestones
 
-| Milestone | Budget | Workstream (PLAN.md) | Status |
+| Milestone | Budget | Workstream | Status |
 |-----------|--------|----------------------|--------|
 | M1 — `taler-merchant` TypeScript client | EUR 7,700 | A | Core API surface working against live sandbox; unit tests done. Open: OpenAPI-generated types (A2), completeness pass (forgetOrder, instances, webhook config, wire/transfer, templates/OTP), TSDoc + dual build. |
 | M2 — `medusa-payment-taler` provider | EUR 9,800 | B | Full payment lifecycle working live. Open: webhook handler (`getWebhookActionAndData`), Medusa Admin config surface, multi-instance support, packaged storefront components. |

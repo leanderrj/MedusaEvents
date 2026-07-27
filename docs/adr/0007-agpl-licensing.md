@@ -7,7 +7,7 @@
 
 Three sources disagreed: the earlier Bazaar funding drafts argued the Medusa
 plugin "should be MIT to match the Medusa ecosystem"; both `package.json`
-files and `PLAN.md` (tracking the active EUR 42,700 proposal) declared
+files and the internal plan (tracking the active proposal) declared
 AGPL-3.0-or-later; and the repo root carried a stale MIT `LICENSE`
 ("Copyright (c) 2022 Medusa") left over from `create-medusa-app`.
 

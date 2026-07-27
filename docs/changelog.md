@@ -1,7 +1,6 @@
 # Changelog
 
-Completed work, newest first. Planned work lives in `docs/roadmap.md` and
-`PLAN.md`.
+Completed work, newest first. Planned work lives in `docs/roadmap.md`.
 
 ## 2026-07-17
 
@@ -11,17 +10,14 @@ Completed work, newest first. Planned work lives in `docs/roadmap.md` and
   control) and committed the working tree as the baseline.
 - Added `docs/` with this changelog, `docs/roadmap.md`, and
   `docs/adr/` (ADRs 0001–0007) capturing the architecture decisions that were
-  previously only implicit in `PLAN.md` §10.
+  previously only implicit in the internal plan.
 - Resolved the licensing conflict: the repo and both packages are
   **AGPL-3.0-or-later** (see ADR 0007). Replaced the stale MIT
   `LICENSE` left over from `create-medusa-app` with the AGPL-3.0 text; the
   Medusa starter MIT attribution moved to `NOTICE`. Each package now carries
   its own `LICENSE` file matching its `package.json` declaration.
-- Fixed broken proposal references: `README.md` and `PLAN.md` pointed at
-  `~/Downloads/NLnetFoundation/...`, which no longer exists — now
-  `~/Code/NLnetFoundation/proposals/ngi-taler-medusa-event-commerce.md`.
-  `PLAN.md` §2 no longer calls Bazaar's earlier EUR 49,700 draft the "origin
-  spec"; the active EUR 42,700 proposal supersedes it.
+- Fixed stale internal references to the proposal source and to superseded
+  earlier drafts.
 - Added `CONTRIBUTING.md` and per-package READMEs for `taler-merchant` and
   `medusa-payment-taler`.
 
