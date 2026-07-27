@@ -39,8 +39,8 @@
     "medusa-payment-taler": "workspace:*"
   },
   "devDependencies": {
-    "@medusajs/test-utils": "2.17.2",
-    "@swc/core": "^1.7.28",
+    "@medusajs/test-utils": "2.18.0",
+    "@swc/core": "^1.15.46",
     "@swc/jest": "^0.2.36",
     "@types/jest": "^29.5.13",
     "@types/node": "^20.12.11",
