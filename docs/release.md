@@ -9,11 +9,12 @@ never publishes automatically.
 - [ ] `pnpm build && pnpm test` green; `pnpm smoke:sandbox` green against
       the public sandbox (taler-merchant)
 - [ ] README current; CHANGELOG entry for the version
-- [ ] `package.json`: version bumped (semver — see policy below), `license`
-      `AGPL-3.0-or-later`, `repository`/`homepage`/`bugs` fields set to the
-      public repo URL
+- [ ] `package.json`: version bumped (semver, see policy below), `license`
+      correct for the component (`Apache-2.0` for `taler-merchant`,
+      `AGPL-3.0-or-later` for `medusa-payment-taler`),
+      `repository`/`homepage`/`bugs` fields set to the public repo URL
 - [ ] LICENSE file present in the package (already in place)
-- [ ] REUSE/SPDX check for NGI Zero licensing review
+- [ ] REUSE/SPDX check for licensing review; both licences are in scope
 
 ## Publish
 

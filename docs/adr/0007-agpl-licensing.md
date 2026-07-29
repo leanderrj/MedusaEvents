@@ -1,6 +1,10 @@
 # ADR 0007: AGPL-3.0-or-later for the repo and both packages
 
-- Status: Accepted
+> Superseded in part on 2026-07-29: `taler-merchant` moved to Apache-2.0 so it
+> can be embedded as a dependency. See ADR 0008. Everything else below still
+> holds.
+
+- Status: Superseded in part by [ADR 0008](0008-split-licensing-apache-client.md)
 - Date: 2026-07-17
 
 ## Context

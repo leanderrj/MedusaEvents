@@ -68,4 +68,7 @@ wrapper once it lands. See `docs/roadmap.md` in the repo root.
 
 ## License
 
-AGPL-3.0-or-later.
+Apache-2.0. This package is deliberately permissive so that other commerce
+platforms, frameworks and merchant deployments can depend on it. The Medusa
+payment provider and the demo applications in the same repository are
+AGPL-3.0-or-later; see `NOTICE` and ADR 0008 in the repository root.

@@ -2,6 +2,20 @@
 
 Completed work, newest first. Planned work lives in `docs/roadmap.md`.
 
+## 2026-07-29
+
+### Licensing
+
+- Split the licensing by component: `packages/taler-merchant` is now
+  **Apache-2.0**, while the root `LICENSE`, `packages/medusa-payment-taler` and
+  the demo applications stay **AGPL-3.0-or-later**. The client is intended as a
+  shared dependency for other projects' servers, and AGPL would have extended
+  network-service source obligations to anything importing it, blocking the
+  reuse the project exists to enable. Apache rather than MIT for the explicit
+  patent grant. Recorded in ADR 0008, which supersedes ADR 0007 in part.
+- Updated `NOTICE`, `CONTRIBUTING.md`, `packages/taler-merchant/README.md`,
+  `docs/release.md` and `docs/roadmap.md` to match.
+
 ## 2026-07-17
 
 ### Repository & documentation

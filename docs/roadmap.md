@@ -12,7 +12,7 @@ This file is the at-a-glance status; completed work moves to
 | M2 — `medusa-payment-taler` provider | EUR 9,800 | B | Full payment lifecycle working live. Open: webhook handler (`getWebhookActionAndData`), Medusa Admin config surface, multi-instance support, packaged storefront components. |
 | M3 — Refunds, reliability, accessibility | EUR 7,000 | C | Full + partial refunds proven; monotonic status rank guards against out-of-order reads. Open: scripted replay-sequence test matrix, refund read-back (`taler_refund_uri` to customer), refund windows, WCAG 2.1 AA audit. |
 | M4 — Integration tests + event demo | EUR 11,900 | D + E | Demo working on public sandbox. Open: dockerized Taler stack (merchant + exchange + libeufin), wallet-CLI automation in CI, Medusa integration fixtures, settlement v2 (net-of-refunds, CSV, wire references), refund attribution per vendor, Admin settlement widget, demo walkthrough docs. |
-| M5 — Release & handover | EUR 6,300 | F | Open: npm releases (AGPL-3.0-or-later), install/security/accessibility docs, community outreach, NGI Zero review hooks. |
+| M5 — Release & handover | EUR 6,300 | F | Open: npm releases (`taler-merchant` Apache-2.0, `medusa-payment-taler` AGPL-3.0-or-later), install/security/accessibility docs, community outreach, NGI Zero review hooks. |
 
 ## Next up (short list)
 

@@ -2,7 +2,7 @@
   "name": "taler-merchant",
   "version": "0.1.0",
   "description": "TypeScript client for the GNU Taler merchant backend API: config discovery, orders, long-polled status, refunds.",
-  "license": "AGPL-3.0-or-later",
+  "license": "Apache-2.0",
   "author": "Leander Jansen",
   "homepage": "https://github.com/leanderrj/MedusaEvents/tree/main/packages/taler-merchant#readme",
   "repository": {

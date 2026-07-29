@@ -35,5 +35,13 @@ Integration tests against a dockerized Taler backend are planned work
 
 ## Licensing
 
-Contributions are accepted under **AGPL-3.0-or-later** (see `LICENSE` and
-ADR 0007). By submitting a change you license it under those terms.
+This repository is licensed per component (see `NOTICE`, ADR 0007 and
+ADR 0008):
+
+- `packages/taler-merchant` is **Apache-2.0**, because it is meant to be
+  embedded as a dependency by other projects.
+- Everything else, including `packages/medusa-payment-taler` and the demo
+  applications, is **AGPL-3.0-or-later**.
+
+Contributions are accepted under the licence of the component they touch. By
+submitting a change you license it under those terms.

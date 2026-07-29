@@ -3,8 +3,18 @@ MedusaEvents
 
 Copyright (c) 2026 Leander Jansen
 
-Licensed under the GNU Affero General Public License v3.0 or later
-(see LICENSE).
+This repository is licensed per component, so that the reusable protocol
+client can be embedded freely while the applications stay copyleft:
+
+  packages/taler-merchant        Apache License 2.0
+                                 (see packages/taler-merchant/LICENSE)
+
+  everything else, including
+  packages/medusa-payment-taler  GNU Affero General Public License v3.0
+  and the demo applications      or later (see LICENSE)
+
+taler-merchant is intended as a shared dependency for other people's
+servers, so it carries a permissive licence with an explicit patent grant.
 
 Third-party notices
 -------------------

@@ -8,4 +8,5 @@
 | [0004](0004-server-side-status-proxy.md) | Storefront polls a backend proxy; merchant token never reaches the browser |
 | [0005](0005-cumulative-refund-mapping.md) | Medusa refund increments translated to Taler cumulative totals |
 | [0006](0006-sandbox-currency-shim.md) | Explicit `talerCurrency` override for the KUDOS sandbox; off in production |
-| [0007](0007-agpl-licensing.md) | AGPL-3.0-or-later for repo and packages; Medusa starter MIT attribution in NOTICE |
+| [0007](0007-agpl-licensing.md) | AGPL-3.0-or-later for repo and packages; Medusa starter MIT attribution in NOTICE (superseded in part by 0008) |
+| [0008](0008-split-licensing-apache-client.md) | `taler-merchant` is Apache-2.0 so integrators can embed it; provider and demo stay AGPL-3.0-or-later |
